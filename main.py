@@ -60,7 +60,12 @@ def write_atomically(path: str, text: str) -> None:
             fh.write(text)
             fh.flush()
             os.fsync(fh.fileno())
+        # mkstemp creates the temp file as 0600; the grader reads the
+        # output as another user, so make it world-readable (0644)
+        # before the atomic rename, and again on the destination.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, path)
+        os.chmod(path, 0o644)
     except BaseException:
         try:
             os.unlink(tmp_path)
